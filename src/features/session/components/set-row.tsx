@@ -1,5 +1,5 @@
 import type { SetData } from "@api";
-import { createSignal, Show, untrack } from "solid-js";
+import { createSignal, Show } from "solid-js";
 import {
 	normalizeWeightInput,
 	WEIGHT_STEP,
@@ -7,6 +7,8 @@ import {
 
 const MAX_WEIGHT_INPUT_CHARS = 6;
 const MAX_REPS_INPUT_CHARS = 4;
+
+const formatWeight = (weight: number) => String(weight).replace(".", ",");
 
 type SetRowProps = {
 	set: SetData;
@@ -41,10 +43,13 @@ const setInputClass = (current: number, previous?: number) => [
 ];
 
 const WeightCell = (props: WeightCellProps) => {
-	// Seeded once; the input owns its text while the user is typing
-	const [inputValue, setInputValue] = createSignal(
-		untrack(() => String(props.weight).replace(".", ",")),
-	);
+	// Writable memo: keeps the text while the user types (same weight), resets when the weight changes externally
+	const [inputValue, setInputValue] = createSignal((prev?: string) => {
+		if (prev !== undefined && normalizeWeightInput(prev) === props.weight) {
+			return prev;
+		}
+		return formatWeight(props.weight);
+	});
 
 	const commitWeight = (rawValue: string) => {
 		const normalized = normalizeWeightInput(rawValue);
@@ -56,7 +61,7 @@ const WeightCell = (props: WeightCellProps) => {
 		const current = normalizeWeightInput(inputValue());
 		const next = Math.max(0, current + direction * WEIGHT_STEP);
 		const normalized = Number(next.toFixed(2));
-		setInputValue(String(normalized).replace(".", ","));
+		setInputValue(formatWeight(normalized));
 		props.onUpdate(normalized);
 	};
 
@@ -92,7 +97,7 @@ const WeightCell = (props: WeightCellProps) => {
 				}}
 				onBlur={() => {
 					const normalized = normalizeWeightInput(inputValue());
-					setInputValue(String(normalized).replace(".", ","));
+					setInputValue(formatWeight(normalized));
 					props.onUpdate(normalized);
 				}}
 			/>
