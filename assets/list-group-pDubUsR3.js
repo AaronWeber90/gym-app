@@ -1,1 +1,0 @@
-import{m as e,x as t}from"./index-G_qL4akL.js";var n=t(`<div class="text-center text-base-content/50 py-8">`),r=t=>(()=>{var r=n();return e(r,()=>t.message),r})(),i=t(`<ul class="list bg-base-100 rounded-box shadow-md divide-y divide-base-300">`),a=t=>(()=>{var n=i();return e(n,()=>t.children),n})();export{r as n,a as t};
