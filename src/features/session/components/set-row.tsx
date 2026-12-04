@@ -35,6 +35,11 @@ type RpeCellProps = {
 	onUpdate: (value: number | undefined) => void;
 };
 
+const setInputClass = (current: number, previous?: number) => [
+	"input input-ghost w-full p-0",
+	{ "border-primary/70": previous !== undefined && current > previous },
+];
+
 const WeightCell = (props: WeightCellProps) => {
 	// Seeded once; the input owns its text while the user is typing
 	const [inputValue, setInputValue] = createSignal(
@@ -60,7 +65,7 @@ const WeightCell = (props: WeightCellProps) => {
 			<input
 				type="text"
 				inputmode="decimal"
-				class="input input-ghost w-full p-0"
+				class={setInputClass(props.weight, props.previousSet?.weight)}
 				value={inputValue()}
 				min={0}
 				max={9999}
@@ -106,7 +111,7 @@ const RepsCell = (props: RepsCellProps) => (
 	<td class="pl-0">
 		<input
 			type="number"
-			class="input input-ghost w-full p-0"
+			class={setInputClass(props.reps, props.previousSet?.reps)}
 			value={props.reps}
 			min={0}
 			max={9999}
