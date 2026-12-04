@@ -1,1 +1,0 @@
-import{n as e}from"./header-DJiHkoL9.js";import{i as t,r as n}from"./index-BMMjaYjp.js";var r=[`workouts`],i=()=>{let i=n(),a=t(()=>({queryKey:r,queryFn:()=>e.getWorkouts(),throwOnError:!0}));return{workouts:()=>a.data,error:()=>a.error,isLoading:()=>a.isLoading,refetch:()=>i.invalidateQueries({queryKey:r})}};export{r as n,i as t};
