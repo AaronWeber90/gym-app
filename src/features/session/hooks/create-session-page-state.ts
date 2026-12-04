@@ -6,11 +6,17 @@ import {
 } from "@api";
 import { useNavigate, useParams } from "@solidjs/router";
 import {
-	createQuery,
 	type QueryClient,
+	useQuery,
 	useQueryClient,
 } from "@tanstack/solid-query";
-import { createEffect, createMemo, createSignal, on } from "solid-js";
+import {
+	createEffect,
+	createMemo,
+	createSignal,
+	snapshot,
+	untrack,
+} from "solid-js";
 import { normalizeExerciseName } from "../../exercises/utils";
 import { overviewSessionsQueryKey } from "../../overview/utils/fetch-overview-sessions";
 import { childWorkoutsQueryKey } from "../../workout/hooks/create-child-workouts-resource";
@@ -117,26 +123,35 @@ const deleteSessionAndNavigate = async (deps: DeleteDeps) => {
 	}
 };
 
-const createSessionQueries = (params: SessionParams) => {
-	const sessionQuery = createQuery(() => ({
+const createSessionQueries = (
+	params: SessionParams,
+	queryClient: QueryClient,
+) => {
+	const sessionQueryOptions = () => ({
 		queryKey: ["workoutSession", params.id, params.sessionId],
 		queryFn: () => dataClient.getSession(params.id, params.sessionId),
 		enabled: Boolean(params.id) && Boolean(params.sessionId),
-	}));
+	});
+	const sessionQuery = useQuery(sessionQueryOptions);
 
 	const session = () => sessionQuery.data;
 	const sessionId = createMemo(() => session()?.id);
 
-	const previousSessionQuery = createQuery(() => ({
+	// Options must not read pending async data, so the date is resolved inside queryFn
+	const previousSessionQuery = useQuery(() => ({
 		queryKey: ["previousSession", params.id, params.sessionId],
-		queryFn: () => {
-			const date = session()?.date;
-			if (!date) {
+		queryFn: async () => {
+			const current = await queryClient.ensureQueryData(sessionQueryOptions());
+			if (!current?.date) {
 				throw new Error("Session date not available");
 			}
-			return dataClient.getPreviousSession(params.id, params.sessionId, date);
+			return dataClient.getPreviousSession(
+				params.id,
+				params.sessionId,
+				current.date,
+			);
 		},
-		enabled: Boolean(session()?.date),
+		enabled: Boolean(params.id) && Boolean(params.sessionId),
 	}));
 
 	const previousExerciseMap = createMemo(() => {
@@ -216,7 +231,7 @@ export const createSessionPageState = () => {
 	const queryClient = useQueryClient();
 
 	const { sessionQuery, session, sessionId, previousExerciseMap } =
-		createSessionQueries(params);
+		createSessionQueries(params, queryClient);
 
 	const store = createExerciseStore({
 		params,
@@ -224,13 +239,15 @@ export const createSessionPageState = () => {
 		queryClient,
 	});
 
+	// Only re-seed local edits when a different session loads, not on every refetch
 	createEffect(
-		on(sessionId, () => {
-			const s = session();
-			if (s?.exercises) {
-				store.setExercises(mapSessionExercises(s.exercises));
+		() =>
+			sessionId() ? untrack(() => snapshot(session()?.exercises)) : undefined,
+		(exercises) => {
+			if (exercises) {
+				store.setExercises(mapSessionExercises(exercises));
 			}
-		}),
+		},
 	);
 
 	const sortable = createSortableList({

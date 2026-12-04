@@ -1,5 +1,5 @@
 import type { SetData } from "@api";
-import { createSignal, Show } from "solid-js";
+import { createSignal, Show, untrack } from "solid-js";
 import {
 	normalizeWeightInput,
 	WEIGHT_STEP,
@@ -36,8 +36,9 @@ type RpeCellProps = {
 };
 
 const WeightCell = (props: WeightCellProps) => {
+	// Seeded once; the input owns its text while the user is typing
 	const [inputValue, setInputValue] = createSignal(
-		String(props.weight).replace(".", ","),
+		untrack(() => String(props.weight).replace(".", ",")),
 	);
 
 	const commitWeight = (rawValue: string) => {
@@ -58,7 +59,7 @@ const WeightCell = (props: WeightCellProps) => {
 		<td class="pl-0">
 			<input
 				type="text"
-				inputMode="decimal"
+				inputmode="decimal"
 				class="input input-ghost w-full p-0"
 				value={inputValue()}
 				min={0}

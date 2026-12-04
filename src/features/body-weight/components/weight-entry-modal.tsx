@@ -53,7 +53,7 @@ const WeightEntryFields = (props: WeightEntryFieldsProps) => (
 	<>
 		<Input
 			type="text"
-			inputMode="decimal"
+			inputmode="decimal"
 			label="Gewicht (kg)"
 			value={props.weight}
 			onInput={(e) => props.onWeightInput(e.currentTarget.value)}
@@ -79,15 +79,17 @@ export const WeightEntryModal = (props: WeightEntryModalProps) => {
 	const [time, setTime] = createSignal("");
 
 	// reset fields to the edited entry (or "now" for a new one) whenever the modal opens
-	createEffect(() => {
-		if (!props.open) {
-			return;
-		}
-		const defaults = resolveFormDefaults(props.entry);
-		setWeight(defaults.weight);
-		setDate(defaults.date);
-		setTime(defaults.time);
-	});
+	createEffect(
+		() => (props.open ? resolveFormDefaults(props.entry) : null),
+		(defaults) => {
+			if (!defaults) {
+				return;
+			}
+			setWeight(defaults.weight);
+			setDate(defaults.date);
+			setTime(defaults.time);
+		},
+	);
 
 	const handleSubmit = async () => {
 		const parsedWeight = normalizeWeightInput(weight(), BODY_WEIGHT_STEP);

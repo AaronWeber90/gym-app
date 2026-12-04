@@ -1,4 +1,4 @@
-import { Show } from "solid-js";
+import { Loading, Show } from "solid-js";
 import { createSettingsPageState } from "../features/settings/hooks/create-settings-page-state";
 import { formatBytes } from "../features/settings/utils/format-bytes";
 import { Header } from "../features/workouts/components/header";
@@ -31,30 +31,32 @@ export function Settings() {
 			<Section>
 				<div class="flex flex-col gap-2">
 					<h2 class="card-title text-lg">Speicher</h2>
-					<Show when={storage()}>
-						{(s) => (
-							<>
-								<div class="flex justify-between items-center">
-									<span class="text-base-content/60">Belegt</span>
-									<span class="font-mono text-sm">
-										{formatBytes(s().usage)} (
-										{((s().usage / s().quota) * PERCENT).toFixed(2)}%)
-									</span>
-								</div>
-								<div class="flex justify-between items-center">
-									<span class="text-base-content/60">Verfügbar</span>
-									<span class="font-mono text-sm">
-										{formatBytes(s().quota)}
-									</span>
-								</div>
-								<progress
-									class="progress progress-primary w-full"
-									value={s().usage}
-									max={s().quota}
-								/>
-							</>
-						)}
-					</Show>
+					<Loading>
+						<Show when={storage()}>
+							{(s) => (
+								<>
+									<div class="flex justify-between items-center">
+										<span class="text-base-content/60">Belegt</span>
+										<span class="font-mono text-sm">
+											{formatBytes(s().usage)} (
+											{((s().usage / s().quota) * PERCENT).toFixed(2)}%)
+										</span>
+									</div>
+									<div class="flex justify-between items-center">
+										<span class="text-base-content/60">Verfügbar</span>
+										<span class="font-mono text-sm">
+											{formatBytes(s().quota)}
+										</span>
+									</div>
+									<progress
+										class="progress progress-primary w-full"
+										value={s().usage}
+										max={s().quota}
+									/>
+								</>
+							)}
+						</Show>
+					</Loading>
 				</div>
 			</Section>
 

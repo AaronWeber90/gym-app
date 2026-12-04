@@ -1,6 +1,6 @@
 import { dataClient, validateExportData } from "@api";
 import { useQueryClient } from "@tanstack/solid-query";
-import { createResource, createSignal } from "solid-js";
+import { createMemo, createSignal } from "solid-js";
 
 const downloadExport = (data: unknown) => {
 	const blob = new Blob([JSON.stringify(data, null, 2)], {
@@ -19,7 +19,7 @@ export const createSettingsPageState = () => {
 	const [exporting, setExporting] = createSignal(false);
 	const [importing, setImporting] = createSignal(false);
 	const [importResult, setImportResult] = createSignal<string | null>(null);
-	const [storage] = createResource(() => dataClient.getStorageUsage());
+	const storage = createMemo(() => dataClient.getStorageUsage());
 
 	const handleExport = async () => {
 		setExporting(true);

@@ -3,9 +3,8 @@ import {
 	createMemo,
 	createUniqueId,
 	For,
-	Index,
 	onCleanup,
-	onMount,
+	onSettled,
 	Show,
 } from "solid-js";
 import { CheckCircleIcon } from "../../../ui/icons/check-circle";
@@ -69,7 +68,7 @@ const SetsTable = (props: SetsTableProps) => (
 				</tr>
 			</thead>
 			<tbody>
-				<Index each={props.sets}>
+				<For each={props.sets} keyed={false}>
 					{(set, setIndex) => (
 						<SetRow
 							set={set()}
@@ -82,7 +81,7 @@ const SetsTable = (props: SetsTableProps) => (
 							onRemove={() => props.onRemoveSet(setIndex)}
 						/>
 					)}
-				</Index>
+				</For>
 			</tbody>
 		</table>
 		<div class="flex justify-end">
@@ -174,18 +173,22 @@ export const ExerciseBlock = (props: ExerciseBlockProps) => {
 			props.exercise.sets.every((s) => s.weight > 0 && s.reps > 0),
 	);
 
-	onMount(() => props.registerItem(containerRef));
+	onSettled(() => {
+		props.registerItem(containerRef);
+	});
 	onCleanup(() => props.unregisterItem());
 
 	return (
 		<div
 			ref={containerRef}
-			class="transition-all duration-150 border-l-4 pl-2"
-			classList={{
-				"opacity-50 scale-95": props.isDragging,
-				"border-primary": isComplete(),
-				"border-transparent": !isComplete(),
-			}}
+			class={[
+				"transition-all duration-150 border-l-4 pl-2",
+				{
+					"opacity-50 scale-95": props.isDragging,
+					"border-primary": isComplete(),
+					"border-transparent": !isComplete(),
+				},
+			]}
 		>
 			<ExerciseHeader
 				name={props.exercise.name}

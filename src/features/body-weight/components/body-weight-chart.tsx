@@ -113,7 +113,8 @@ type ChartPointsProps = {
 const ChartPoints = (props: ChartPointsProps) => (
 	<For each={props.points}>
 		{(point, index) => {
-			const label = `${point.entry.weight} kg am ${formatDate(point.entry.date, { day: "2-digit", month: "2-digit" })}`;
+			const label = () =>
+				`${point.entry.weight} kg am ${formatDate(point.entry.date, { day: "2-digit", month: "2-digit" })}`;
 			const select = () => props.onSelect(index());
 			return (
 				<g>
@@ -131,8 +132,8 @@ const ChartPoints = (props: ChartPointsProps) => (
 						fill="transparent"
 						class="cursor-pointer outline-none"
 						role="button"
-						tabIndex={0}
-						aria-label={label}
+						tabindex={0}
+						aria-label={label()}
 						onClick={select}
 						onKeyDown={(e) => {
 							if (e.key !== "Enter" && e.key !== " ") {

@@ -1,6 +1,6 @@
 // biome-ignore-all lint/suspicious/noAlert: debug page, native dialogs are fine
 // biome-ignore-all lint/suspicious/noConsole: debug page logs deletions
-import { createQuery, useQueryClient } from "@tanstack/solid-query";
+import { useQuery, useQueryClient } from "@tanstack/solid-query";
 import { For, Show } from "solid-js";
 import { formatDate } from "../utils/format-date";
 
@@ -199,7 +199,7 @@ const FileIcon = () => (
 // --- Components ---
 export const OpfsExplorer = () => {
 	const queryClient = useQueryClient();
-	const entriesQuery = createQuery(() => ({
+	const entriesQuery = useQuery(() => ({
 		queryKey: ["opfs-structure"],
 		queryFn: fetchOpfsStructure,
 		throwOnError: true,

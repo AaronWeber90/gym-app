@@ -1,4 +1,5 @@
-import { type JSX, splitProps } from "solid-js";
+import type { JSX } from "@solidjs/web";
+import { omit } from "solid-js";
 
 type ButtonVariant =
 	| "primary"
@@ -14,10 +15,10 @@ type ButtonProps = JSX.ButtonHTMLAttributes<HTMLButtonElement> & {
 };
 
 export const Button = (props: ButtonProps) => {
-	const [local, others] = splitProps(props, ["variant", "children", "class"]);
+	const others = omit(props, "variant", "children", "class");
 
 	const variantClasses = () => {
-		switch (local.variant) {
+		switch (props.variant) {
 			case "primary":
 				return "btn btn-primary";
 			case "secondary":
@@ -38,10 +39,10 @@ export const Button = (props: ButtonProps) => {
 	return (
 		<button
 			{...others}
-			class={`${variantClasses()} ${local.class ?? ""}`}
+			class={`${variantClasses()} ${props.class ?? ""}`}
 			type={others.type || "button"}
 		>
-			{local.children}
+			{props.children}
 		</button>
 	);
 };

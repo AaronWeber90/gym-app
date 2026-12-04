@@ -1,5 +1,5 @@
 import { dataClient } from "@api";
-import { createQuery } from "@tanstack/solid-query";
+import { useQuery } from "@tanstack/solid-query";
 import { createMemo, createSignal } from "solid-js";
 import { createWorkoutResource } from "../../workout/hooks/create-workout-resource";
 import { buildWeekDays } from "../utils/build-week-days";
@@ -19,7 +19,7 @@ export const createOverviewPageState = () => {
 	const { workouts } = createWorkoutResource();
 	const [weekOffset, setWeekOffset] = createSignal(0);
 
-	const overviewSessionsQuery = createQuery(() => ({
+	const overviewSessionsQuery = useQuery(() => ({
 		queryKey: overviewSessionsQueryKey,
 		queryFn: () => dataClient.getOverviewSessions(),
 	}));

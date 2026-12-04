@@ -1,6 +1,6 @@
 import type { ExerciseData, SessionData } from "@api";
 import { useParams } from "@solidjs/router";
-import { type Accessor, Index, Show } from "solid-js";
+import { type Accessor, For, Show } from "solid-js";
 import { normalizeExerciseName } from "../features/exercises/utils";
 import { ExerciseBlock } from "../features/session/components/exercise-block";
 import { ShareSessionDropdown } from "../features/session/components/share-session-dropdown";
@@ -70,11 +70,11 @@ const ExerciseListItem = (props: {
 
 const ExerciseList = (props: { state: SessionState }) => (
 	<div class="space-y-6">
-		<Index each={props.state.exercises()}>
+		<For each={props.state.exercises()} keyed={false}>
 			{(ex, exIndex) => (
 				<ExerciseListItem ex={ex} exIndex={exIndex} state={props.state} />
 			)}
-		</Index>
+		</For>
 	</div>
 );
 

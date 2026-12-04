@@ -1,5 +1,5 @@
 import { dataClient } from "@api";
-import { createQuery, useQueryClient } from "@tanstack/solid-query";
+import { useQuery, useQueryClient } from "@tanstack/solid-query";
 
 export const childWorkoutsQueryKey = (parentId: string) =>
 	["childWorkouts", parentId] as const;
@@ -22,7 +22,7 @@ export const createChildWorkoutsResource = (parentId: () => string) => {
 		return sessions;
 	};
 
-	const childWorkoutsQuery = createQuery(() => ({
+	const childWorkoutsQuery = useQuery(() => ({
 		queryKey: childWorkoutsQueryKey(parentId()),
 		queryFn: fetchChildWorkouts,
 		enabled: Boolean(parentId()),

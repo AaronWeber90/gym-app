@@ -1,16 +1,16 @@
 /* @refresh reload */
 
 import {
-	HashRouter,
-	Route,
+	createRouter,
+	hashHistory,
 	type RouteSectionProps,
 	useLocation,
 	useNavigate,
 } from "@solidjs/router";
+import { render } from "@solidjs/web";
 import { QueryClient, QueryClientProvider } from "@tanstack/solid-query";
 import type { Component } from "solid-js";
-import { ErrorBoundary, lazy, Show, Suspense } from "solid-js";
-import { render } from "solid-js/web";
+import { Errored, Loading, lazy, Show } from "solid-js";
 import "./index.css";
 import { Button } from "./ui/button";
 import { CalendarDays } from "./ui/icons/calender-days";
@@ -77,9 +77,18 @@ const Layout: Component<RouteSectionProps> = (props) => {
 				</div>
 			</Show>
 			<main class="flex-1 p-4 pb-safe">
-				<ErrorBoundary fallback={(err) => <span>Error: {err.message}</span>}>
-					<Suspense>{props.children}</Suspense>
-				</ErrorBoundary>
+				<Errored
+					fallback={(err) => (
+						<span>
+							Error:{" "}
+							{err() instanceof Error
+								? (err() as Error).message
+								: String(err())}
+						</span>
+					)}
+				>
+					<Loading>{props.children}</Loading>
+				</Errored>
 			</main>
 			<div class="dock">
 				<Button
@@ -141,19 +150,24 @@ const queryClient = new QueryClient({
 	},
 });
 
+const Router = createRouter({
+	history: hashHistory(),
+	routes: [
+		{ path: "/", component: Workouts },
+		{ path: "/workouts", component: Workouts },
+		{ path: "/workouts/:id", component: Workout },
+		{ path: "/workouts/:id/:sessionId", component: WorkoutSession },
+		{ path: "/file-explorer", component: OpfsExplorer },
+		{ path: "/settings", component: Settings },
+		{ path: "/overview", component: Overview },
+		{ path: "/body-weight", component: BodyWeight },
+	],
+});
+
 render(
 	() => (
 		<QueryClientProvider client={queryClient}>
-			<HashRouter root={Layout}>
-				<Route path="/" component={Workouts} />
-				<Route path="/workouts" component={Workouts} />
-				<Route path="/workouts/:id" component={Workout} />
-				<Route path="/workouts/:id/:sessionId" component={WorkoutSession} />
-				<Route path="/file-explorer" component={OpfsExplorer} />
-				<Route path="/settings" component={Settings} />
-				<Route path="/overview" component={Overview} />
-				<Route path="/body-weight" component={BodyWeight} />
-			</HashRouter>
+			<Router>{Layout}</Router>
 		</QueryClientProvider>
 	),
 	root,

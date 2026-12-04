@@ -1,4 +1,4 @@
-import { A } from "@solidjs/router";
+import { useHref } from "@solidjs/router";
 import { For, Show } from "solid-js";
 import { WeeklyStats } from "../features/overview/components/weekly-stats";
 import { createOverviewPageState } from "../features/overview/hooks/create-overview-page-state";
@@ -73,30 +73,35 @@ const WeekNavigationSection = (props: {
 	</Section>
 );
 
-const PersonalRecordItem = (props: { record: PersonalRecord }) => (
-	<A
-		href={`/workouts/${props.record.workoutId}/${props.record.sessionId}`}
-		class="flex items-center justify-between p-3 rounded-lg bg-base-200 hover:bg-base-300/30 transition-colors"
-	>
-		<div class="min-w-0">
-			<div class="font-medium truncate">{props.record.exerciseName}</div>
-			<div class="text-xs text-base-content/60 truncate">
-				{props.record.workoutName} •{" "}
-				{formatDate(props.record.date, {
-					day: "2-digit",
-					month: "2-digit",
-					year: "numeric",
-				})}
+const PersonalRecordItem = (props: { record: PersonalRecord }) => {
+	const href = useHref(
+		() => `/workouts/${props.record.workoutId}/${props.record.sessionId}`,
+	);
+	return (
+		<a
+			href={href()}
+			class="flex items-center justify-between p-3 rounded-lg bg-base-200 hover:bg-base-300/30 transition-colors"
+		>
+			<div class="min-w-0">
+				<div class="font-medium truncate">{props.record.exerciseName}</div>
+				<div class="text-xs text-base-content/60 truncate">
+					{props.record.workoutName} •{" "}
+					{formatDate(props.record.date, {
+						day: "2-digit",
+						month: "2-digit",
+						year: "numeric",
+					})}
+				</div>
 			</div>
-		</div>
-		<div class="text-right ml-4">
-			<div class="font-bold text-primary">{props.record.weight} kg</div>
-			<div class="text-xs text-base-content/60">
-				{props.record.reps} Wiederholungen
+			<div class="text-right ml-4">
+				<div class="font-bold text-primary">{props.record.weight} kg</div>
+				<div class="text-xs text-base-content/60">
+					{props.record.reps} Wiederholungen
+				</div>
 			</div>
-		</div>
-	</A>
-);
+		</a>
+	);
+};
 
 const PersonalRecordsSection = (props: { records: PersonalRecord[] }) => (
 	<Section title="Persönliche Rekorde" subtitle="Nach Gewicht">
@@ -114,31 +119,35 @@ const PersonalRecordsSection = (props: { records: PersonalRecord[] }) => (
 	</Section>
 );
 
-const WorkoutLink = (props: { workout: WorkoutEntry }) => (
-	<A
-		href={`/workouts/${props.workout.id}/${props.workout.sessionId}`}
-		class="block"
-	>
-		<div class="flex items-center gap-3 p-3 bg-primary text-primary-content rounded-lg hover:bg-primary-focus transition-colors group">
-			<div class="w-2 h-2 bg-primary-content rounded-full flex-shrink-0" />
-			<div class="font-medium text-sm flex-1 min-w-0">{props.workout.name}</div>
-			<svg
-				class="w-5 h-5 flex-shrink-0 opacity-60 group-hover:opacity-100 transition-opacity"
-				fill="none"
-				stroke="currentColor"
-				viewBox="0 0 24 24"
-			>
-				<title>Zum Workout</title>
-				<path
-					stroke-linecap="round"
-					stroke-linejoin="round"
-					stroke-width="2"
-					d="M9 5l7 7-7 7"
-				/>
-			</svg>
-		</div>
-	</A>
-);
+const WorkoutLink = (props: { workout: WorkoutEntry }) => {
+	const href = useHref(
+		() => `/workouts/${props.workout.id}/${props.workout.sessionId}`,
+	);
+	return (
+		<a href={href()} class="block">
+			<div class="flex items-center gap-3 p-3 bg-primary text-primary-content rounded-lg hover:bg-primary-focus transition-colors group">
+				<div class="w-2 h-2 bg-primary-content rounded-full flex-shrink-0" />
+				<div class="font-medium text-sm flex-1 min-w-0">
+					{props.workout.name}
+				</div>
+				<svg
+					class="w-5 h-5 flex-shrink-0 opacity-60 group-hover:opacity-100 transition-opacity"
+					fill="none"
+					stroke="currentColor"
+					viewBox="0 0 24 24"
+				>
+					<title>Zum Workout</title>
+					<path
+						stroke-linecap="round"
+						stroke-linejoin="round"
+						stroke-width="2"
+						d="M9 5l7 7-7 7"
+					/>
+				</svg>
+			</div>
+		</a>
+	);
+};
 
 const WeekDayHeader = (props: { day: WeekDay; active: boolean }) => (
 	<div
