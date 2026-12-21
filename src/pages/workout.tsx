@@ -1,13 +1,12 @@
-import { For, lazy, Show } from "solid-js";
+import type { SessionData } from "@api";
+import { createSignal, For, lazy, Show } from "solid-js";
+import { EditSessionDateTimeModal } from "../features/workout/components/edit-session-date-time-modal";
+import { WorkoutSessionListItem } from "../features/workout/components/workout-session-list-item";
 import { createWorkoutPageState } from "../features/workout/hooks/create-workout-page-state";
 import { Header } from "../features/workouts/components/header";
-import { Badge } from "../ui/badge";
 import { ConfirmDeleteButton } from "../ui/confirm-delete-button";
 import { EmptyState } from "../ui/empty-state";
-import { TableCellsIcon } from "../ui/icons/table-cells";
 import { ListGroup } from "../ui/list-group";
-import { ListItem } from "../ui/list-item";
-import { formatDate } from "../utils/format-date";
 
 const SessionModal = lazy(() =>
 	import("../features/workout/components/create-session-modal").then((m) => ({
@@ -22,8 +21,12 @@ export const Workout = () => {
 		latestExercises,
 		handleDelete,
 		handleSessionSaved,
+		handleSessionDeleted,
 		workoutId,
 	} = createWorkoutPageState();
+	const [sessionToEdit, setSessionToEdit] = createSignal<SessionData | null>(
+		null,
+	);
 
 	return (
 		<div class="overflow-x-auto w-full max-w-full">
@@ -44,32 +47,11 @@ export const Workout = () => {
 					<ListGroup>
 						<For each={childWorkouts()}>
 							{(item) => (
-								<ListItem
-									href={`/workouts/${workoutId()}/${item.id}`}
-									icon={<TableCellsIcon />}
-									title={
-										<span class="flex items-center gap-2">
-											{formatDate(item.date, {
-												day: "2-digit",
-												month: "2-digit",
-												year: "2-digit",
-											})}
-											<Show
-												when={
-													new Date(item.date).toDateString() ===
-													new Date().toDateString()
-												}
-											>
-												<Badge variant="neutral" size="sm">
-													Heute
-												</Badge>
-											</Show>
-										</span>
-									}
-									subtitle={`started at ${formatDate(item.date, {
-										hour: "2-digit",
-										minute: "2-digit",
-									})}`}
+								<WorkoutSessionListItem
+									workoutId={workoutId()}
+									session={item}
+									onEdit={setSessionToEdit}
+									onDelete={handleSessionDeleted}
 								/>
 							)}
 						</For>
@@ -84,6 +66,12 @@ export const Workout = () => {
 			<SessionModal
 				parentId={workoutId()}
 				previousExercises={latestExercises()}
+				onSaved={handleSessionSaved}
+			/>
+			<EditSessionDateTimeModal
+				workoutId={workoutId()}
+				session={sessionToEdit()}
+				onClose={() => setSessionToEdit(null)}
 				onSaved={handleSessionSaved}
 			/>
 		</div>

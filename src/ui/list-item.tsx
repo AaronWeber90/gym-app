@@ -7,23 +7,23 @@ type ListItemProps = {
 	icon: JSX.Element;
 	title: JSX.Element;
 	subtitle: JSX.Element;
+	actions?: JSX.Element;
 };
 
 export const ListItem: Component<ListItemProps> = (props) => {
 	const href = useHref(() => props.href);
 	return (
-		<a href={href()}>
-			<li class="flex items-center justify-between p-3 hover:bg-base-200 transition">
-				<div class="flex items-center gap-3">
-					{props.icon}
-					<div>
-						<div class="font-medium">{props.title}</div>
-						<div class="flex items-center gap-2 text-xs font-semibold opacity-60">
-							{props.subtitle}
-						</div>
+		<li class="flex items-center justify-between p-3 hover:bg-base-200 transition">
+			<a class="flex items-center gap-3 flex-1 min-w-0" href={href()}>
+				{props.icon}
+				<div>
+					<div class="font-medium">{props.title}</div>
+					<div class="flex items-center gap-2 text-xs font-semibold opacity-60">
+						{props.subtitle}
 					</div>
 				</div>
-			</li>
-		</a>
+			</a>
+			{props.actions}
+		</li>
 	);
 };

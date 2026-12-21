@@ -49,6 +49,14 @@ export const createWorkoutPageState = () => {
 		await refetchChildWorkouts();
 		await queryClient.invalidateQueries({ queryKey: workoutsQueryKey });
 		await queryClient.invalidateQueries({ queryKey: overviewSessionsQueryKey });
+		await queryClient.invalidateQueries({
+			queryKey: ["previousSession", params.id],
+		});
+	};
+
+	const handleSessionDeleted = async (sessionId: string) => {
+		await dataClient.deleteSession(params.id, sessionId);
+		await handleSessionSaved();
 	};
 
 	return {
@@ -57,6 +65,7 @@ export const createWorkoutPageState = () => {
 		latestExercises,
 		handleDelete,
 		handleSessionSaved,
+		handleSessionDeleted,
 		workoutId: () => params.id,
 	};
 };
