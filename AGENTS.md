@@ -22,7 +22,8 @@ Offline-first gym tracking PWA built with **SolidJS**. All data lives in the bro
 - There is **no CI pipeline** for this project (no GitHub Actions checks).
 - Quality gates run **locally** via Husky hooks:
   - `pre-commit`: `pnpm format` → `pnpm lint` → `pnpm typecheck` → `pnpm test`
-  - `pre-push`: `pnpm test:e2e` → `pnpm gh:deploy`
+  - `pre-push`: `pnpm test:e2e`
+- Deploy manually with `pnpm gh:deploy` after changes are merged to `master`.
 - E2E is Playwright-based, Firefox-only (WSL-friendly), and uses real browser OPFS (no OPFS mocking in e2e tests).
 
 ## Tech Stack

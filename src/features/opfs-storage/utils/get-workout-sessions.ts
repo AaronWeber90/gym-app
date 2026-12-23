@@ -34,8 +34,8 @@ export const getWorkoutSessions = async (
 
 		return sessions.toSorted(
 			(a, b) =>
-				new Date(b.created_at ?? 0).getTime() -
-				new Date(a.created_at ?? 0).getTime(),
+				new Date(b.date || b.created_at || 0).getTime() -
+				new Date(a.date || a.created_at || 0).getTime(),
 		);
 	} catch (error) {
 		console.error("Failed to load workout sessions:", error);
