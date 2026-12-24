@@ -2,6 +2,7 @@ import type { WorkoutSessionSummary } from "@api";
 import { Show } from "solid-js";
 import { Badge } from "../../../ui/badge";
 import { ConfirmDeleteButton } from "../../../ui/confirm-delete-button";
+import { KebabMenuIcon } from "../../../ui/icons/kebab-menu";
 import { TableCellsIcon } from "../../../ui/icons/table-cells";
 import { ListItem } from "../../../ui/list-item";
 import { formatDate } from "../../../utils/format-date";
@@ -43,12 +44,12 @@ export const WorkoutSessionListItem = (props: WorkoutSessionListItemProps) => (
 		actions={
 			<div class="flex items-center">
 				<button
-					class="btn btn-ghost btn-sm"
+					class="btn btn-ghost btn-sm btn-square"
 					type="button"
 					onClick={() => props.onEdit(props.session.session)}
 					aria-label="Trainingseinheit bearbeiten"
 				>
-					Bearbeiten
+					<KebabMenuIcon />
 				</button>
 				<ConfirmDeleteButton
 					ariaLabel="Trainingseinheit löschen"
