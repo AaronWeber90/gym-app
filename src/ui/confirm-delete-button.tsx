@@ -15,6 +15,29 @@ type ConfirmDeleteButtonProps = {
 	triggerAsMenuItem?: boolean;
 };
 
+type MenuDeleteTriggerProps = {
+	ariaLabel: string;
+	triggerClass?: string;
+	triggerContent?: JSX.Element;
+	onClick: () => void;
+};
+
+const MenuDeleteTrigger = (props: MenuDeleteTriggerProps) => (
+	<button
+		type="button"
+		class={props.triggerClass}
+		onClick={(event) => {
+			event.currentTarget.closest<HTMLElement>("[popover]")?.hidePopover?.();
+			props.onClick();
+		}}
+		aria-label={props.ariaLabel}
+	>
+		<Show when={props.triggerContent} fallback={<TrashIcon />}>
+			{props.triggerContent}
+		</Show>
+	</button>
+);
+
 export const ConfirmDeleteButton = (props: ConfirmDeleteButtonProps) => {
 	const [showModal, setShowModal] = createSignal(false);
 	const [isSubmitting, setIsSubmitting] = createSignal(false);
@@ -61,19 +84,15 @@ export const ConfirmDeleteButton = (props: ConfirmDeleteButtonProps) => {
 					</Button>
 				}
 			>
-				<button
-					type="button"
-					class={props.triggerClass}
+				<MenuDeleteTrigger
+					ariaLabel={props.ariaLabel}
+					triggerClass={props.triggerClass}
+					triggerContent={props.triggerContent}
 					onClick={() => {
 						setError("");
 						setShowModal(true);
 					}}
-					aria-label={props.ariaLabel}
-				>
-					<Show when={props.triggerContent} fallback={<TrashIcon />}>
-						{props.triggerContent}
-					</Show>
-				</button>
+				/>
 			</Show>
 			<Portal>
 				<dialog class="modal" open={showModal()}>

@@ -8,6 +8,11 @@ type WorkoutSessionActionsDropdownProps = {
 	openOnMount: boolean;
 };
 
+const closeContainingPopover = (button: HTMLButtonElement) => {
+	const popover = button.closest("[popover]");
+	(popover as HTMLElement | null)?.hidePopover?.();
+};
+
 export const WorkoutSessionActionsDropdown = (
 	props: WorkoutSessionActionsDropdownProps,
 ) => (
@@ -17,7 +22,13 @@ export const WorkoutSessionActionsDropdown = (
 		openOnMount={props.openOnMount}
 	>
 		<li>
-			<button type="button" onClick={props.onEdit}>
+			<button
+				type="button"
+				onClick={(event) => {
+					closeContainingPopover(event.currentTarget);
+					props.onEdit();
+				}}
+			>
 				Bearbeiten
 			</button>
 		</li>

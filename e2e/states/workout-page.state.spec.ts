@@ -124,6 +124,9 @@ test("editing a session date updates its order and persists", async ({
 		.getByRole("button", { name: "Trainingseinheit-Aktionen" })
 		.click();
 	await olderSessionRow.getByRole("button", { name: "Bearbeiten" }).click();
+	await expect(
+		olderSessionRow.getByRole("button", { name: "Bearbeiten" }),
+	).toBeHidden();
 	await page.getByLabel("Datum").fill("2027-04-15");
 	await page.getByLabel("Uhrzeit").fill("18:45");
 	await page.getByRole("button", { name: "Speichern" }).click();
