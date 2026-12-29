@@ -5,6 +5,7 @@ import { KebabMenuIcon } from "../../../ui/icons/kebab-menu";
 type WorkoutSessionActionsDropdownProps = {
 	onEdit: () => void;
 	onDelete: () => void | Promise<void>;
+	openOnMount: boolean;
 };
 
 export const WorkoutSessionActionsDropdown = (
@@ -13,6 +14,7 @@ export const WorkoutSessionActionsDropdown = (
 	<Dropdown
 		triggerAriaLabel="Trainingseinheit-Aktionen"
 		triggerIcon={<KebabMenuIcon />}
+		openOnMount={props.openOnMount}
 	>
 		<li>
 			<button type="button" onClick={props.onEdit}>

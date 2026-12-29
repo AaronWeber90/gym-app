@@ -1,5 +1,5 @@
 import type { JSX } from "@solidjs/web";
-import { createUniqueId } from "solid-js";
+import { createEffect, createUniqueId } from "solid-js";
 import { Button } from "./button";
 
 type DropdownProps = {
@@ -15,11 +15,25 @@ type DropdownProps = {
 		| "square-ghost"
 		| "dock"
 		| "dock-active";
+	openOnMount?: boolean;
 };
 
 export const Dropdown = (props: DropdownProps) => {
 	const menuId = createUniqueId();
 	const anchorName = `--dropdown-${menuId}`;
+
+	createEffect(
+		() => props.openOnMount,
+		(openOnMount) => {
+			if (!openOnMount) {
+				return;
+			}
+			queueMicrotask(() => {
+				const menu = document.getElementById(menuId);
+				menu?.showPopover?.();
+			});
+		},
+	);
 
 	return (
 		<div style={`anchor-name:${anchorName}`}>
