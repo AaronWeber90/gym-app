@@ -1,4 +1,5 @@
-import { createSignal } from "solid-js";
+import { type JSX, Portal } from "@solidjs/web";
+import { createSignal, Show } from "solid-js";
 import { Button } from "./button";
 import { TrashIcon } from "./icons/trash";
 
@@ -8,6 +9,10 @@ type ConfirmDeleteButtonProps = {
 	dialogMessage: string;
 	confirmLabel: string;
 	onConfirm: () => void | Promise<void>;
+	triggerContent?: JSX.Element;
+	triggerClass?: string;
+	triggerVariant?: "primary" | "secondary" | "ghost" | "square-ghost";
+	triggerAsMenuItem?: boolean;
 };
 
 export const ConfirmDeleteButton = (props: ConfirmDeleteButtonProps) => {
@@ -38,44 +43,67 @@ export const ConfirmDeleteButton = (props: ConfirmDeleteButtonProps) => {
 
 	return (
 		<>
-			<Button
-				variant="square-ghost"
-				class="text-white"
-				onClick={() => {
-					setError("");
-					setShowModal(true);
-				}}
-				aria-label={props.ariaLabel}
+			<Show
+				when={props.triggerAsMenuItem}
+				fallback={
+					<Button
+						variant={props.triggerVariant ?? "square-ghost"}
+						class={props.triggerClass ?? "text-white"}
+						onClick={() => {
+							setError("");
+							setShowModal(true);
+						}}
+						aria-label={props.ariaLabel}
+					>
+						<Show when={props.triggerContent} fallback={<TrashIcon />}>
+							{props.triggerContent}
+						</Show>
+					</Button>
+				}
 			>
-				<TrashIcon />
-			</Button>
-			<dialog class="modal" open={showModal()}>
-				<div class="modal-box">
-					<h3 class="font-bold text-lg mb-2">{props.dialogTitle}</h3>
-					<p class="text-sm text-base-content/70">{props.dialogMessage}</p>
-					{error() && (
-						<p class="text-error text-sm mt-2" role="alert">
-							{error()}
-						</p>
-					)}
-					<div class="modal-action">
-						<Button
-							variant="ghost"
-							onClick={closeModal}
-							disabled={isSubmitting()}
-						>
-							Abbrechen
-						</Button>
-						<Button
-							variant="primary"
-							onClick={handleConfirm}
-							disabled={isSubmitting()}
-						>
-							{isSubmitting() ? "Lösche…" : props.confirmLabel}
-						</Button>
+				<button
+					type="button"
+					class={props.triggerClass}
+					onClick={() => {
+						setError("");
+						setShowModal(true);
+					}}
+					aria-label={props.ariaLabel}
+				>
+					<Show when={props.triggerContent} fallback={<TrashIcon />}>
+						{props.triggerContent}
+					</Show>
+				</button>
+			</Show>
+			<Portal>
+				<dialog class="modal" open={showModal()}>
+					<div class="modal-box">
+						<h3 class="font-bold text-lg mb-2">{props.dialogTitle}</h3>
+						<p class="text-sm text-base-content/70">{props.dialogMessage}</p>
+						{error() && (
+							<p class="text-error text-sm mt-2" role="alert">
+								{error()}
+							</p>
+						)}
+						<div class="modal-action">
+							<Button
+								variant="ghost"
+								onClick={closeModal}
+								disabled={isSubmitting()}
+							>
+								Abbrechen
+							</Button>
+							<Button
+								variant="primary"
+								onClick={handleConfirm}
+								disabled={isSubmitting()}
+							>
+								{isSubmitting() ? "Lösche…" : props.confirmLabel}
+							</Button>
+						</div>
 					</div>
-				</div>
-			</dialog>
+				</dialog>
+			</Portal>
 		</>
 	);
 };

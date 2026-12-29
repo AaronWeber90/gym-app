@@ -1,11 +1,10 @@
 import type { WorkoutSessionSummary } from "@api";
 import { Show } from "solid-js";
 import { Badge } from "../../../ui/badge";
-import { ConfirmDeleteButton } from "../../../ui/confirm-delete-button";
-import { KebabMenuIcon } from "../../../ui/icons/kebab-menu";
 import { TableCellsIcon } from "../../../ui/icons/table-cells";
 import { ListItem } from "../../../ui/list-item";
 import { formatDate } from "../../../utils/format-date";
+import { WorkoutSessionActionsDropdown } from "./workout-session-actions-dropdown";
 
 type WorkoutSessionListItemProps = {
 	workoutId: string;
@@ -42,23 +41,10 @@ export const WorkoutSessionListItem = (props: WorkoutSessionListItemProps) => (
 			minute: "2-digit",
 		})}`}
 		actions={
-			<div class="flex items-center">
-				<button
-					class="btn btn-ghost btn-sm btn-square"
-					type="button"
-					onClick={() => props.onEdit(props.session.session)}
-					aria-label="Trainingseinheit bearbeiten"
-				>
-					<KebabMenuIcon />
-				</button>
-				<ConfirmDeleteButton
-					ariaLabel="Trainingseinheit löschen"
-					dialogTitle="Trainingseinheit löschen?"
-					dialogMessage="Die Trainingseinheit wird dauerhaft gelöscht."
-					confirmLabel="Löschen"
-					onConfirm={() => props.onDelete(props.session.id)}
-				/>
-			</div>
+			<WorkoutSessionActionsDropdown
+				onEdit={() => props.onEdit(props.session.session)}
+				onDelete={() => props.onDelete(props.session.id)}
+			/>
 		}
 	/>
 );
