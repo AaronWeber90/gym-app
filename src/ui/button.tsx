@@ -2,12 +2,7 @@ import type { JSX } from "@solidjs/web";
 import { omit } from "solid-js";
 
 type ButtonVariant =
-	| "primary"
-	| "secondary"
-	| "ghost"
-	| "square-ghost"
-	| "dock"
-	| "dock-active";
+	"primary" | "secondary" | "ghost" | "square-ghost" | "dock" | "dock-active";
 
 type ButtonProps = JSX.ButtonHTMLAttributes<HTMLButtonElement> & {
 	variant?: ButtonVariant;
